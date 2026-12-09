@@ -22,6 +22,20 @@ in the owner's Google Search Console/Bing Webmaster Tools after publication.
 and deploys that directory. Scripts, host configuration, and tests are excluded from the
 published artifact. Preview with `python -m http.server --directory site 18100`.
 
+## Shared account components
+
+`site/account-control.css` owns account modal frames, controls, menus and settings.
+`createAccountFrame` in `site/company-auth.mjs` builds the common header, close control,
+scrolling body and feedback footer used by authentication, profile and settings.
+`site/account/account.css` imports the same component sheet and adds only page layout.
+Hosts supply theme tokens and their header layout; they do not restyle account controls.
+
+The corporate website imports these modules directly. Packaged e-app and e-server
+copies are generated with e-app's `scripts/sync-account-ui.cjs --source <this checkout>
+--corporate <corporate checkout> [--server <server checkout>]`. Run it after shared
+changes and release the consumer snapshots with the source. Its explicit manifest and
+hashes keep offline copies reproducible; do not hand-edit those copies.
+
 ## The public chart
 
 The map uses the same saved Overworld renderer and region definitions as the private
