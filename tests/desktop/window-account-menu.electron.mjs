@@ -90,7 +90,7 @@ try{
  // What the pill says it opens, and what it is called. The control's own words for a signed-in
  // account are "Account options" and `menu`; this window names the player in its accessible name
  // and says `menu` here, `dialog` when signed out (where its click opens the sign-in chooser).
- assert.equal(await pill.getAttribute('aria-haspopup'),'menu','a signed-in pill says it opens the menu');
+ assert.equal(await pill.getAttribute('aria-haspopup'),'dialog','a signed-in pill says it opens the account drawer');
  assert.equal(await pill.getAttribute('aria-label'),'Account: Captain Testbeard','and names whose account it is, in the window\'s own words');
  await pill.click();
  const menu=page.locator('#web-account-menu');

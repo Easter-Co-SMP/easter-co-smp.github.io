@@ -966,7 +966,7 @@ try{
    assert.equal(quietMenu.waitLines,0,'a surface-scoped account read paints no waiting line in the menu at all');
    assert(!/Contacting the account service/.test(quietMenu.text),'and no such sentence: '+quietMenu.text);
    assert.equal(quietMenu.liveRegions,0,'with no live region and no empty slot left behind for one');
-   assert.deepEqual(quietMenu.children,['web-account-identity','web-account-menu-rule','web-account-notice','myProfile','linkedAccounts','settings','signOut'],'the menu is the two-line identity block, its rule and the four entries and nothing else: '+JSON.stringify(quietMenu.children));
+   assert.deepEqual(quietMenu.children,['web-account-drawer-heading','web-account-identity','web-account-menu-rule','web-account-notice','myProfile','linkedAccounts','settings','web-account-drawer-footer'],'the menu is its heading, the two-line identity block, its rule the three entries and the sign-out footer and nothing else: '+JSON.stringify(quietMenu.children));
    assert.equal(await launcherPage.locator('.desktop-activity').isVisible(),false,'and the hero says nothing about work it did not start');
    // The hero's half of the split, kept exactly as it was: a hero-scoped activity still paints the
    // hero, and the menu stays as quiet about it as it was about the surface-scoped one.

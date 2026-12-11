@@ -513,7 +513,7 @@ signin.innerHTML=`<button class="dialog-close" type="button" aria-label="Close s
  // Open modals are read from the document rather than bookkept per dialog, so the dialogs that
  // site/company-auth.mjs owns, and the update gate, are covered without this file creating them.
  // Every dialog the launcher has is opened with showModal(), so an open one is a modal one.
- const modalOpen=()=>Boolean(document.querySelector('dialog[open]'));
+ const modalOpen=()=>Boolean(document.querySelector('dialog[open]:not(.desktop-profile-menu)'));
  // The email notice is not a failure node: it is Microsoft's own answer about the address it
  // could not give, and no failure paint may blank it while its dialog stays open.
  const failureNodes=()=>[notice,auth('.desktop-auth-error')];
@@ -1293,7 +1293,7 @@ signin.innerHTML=`<button class="dialog-close" type="button" aria-label="Close s
   // account lock* above) - so the same answer is applied to the rows it drew.
   accountSeam.publish(state);
   const locked=accountLocked(state);
-  for(const button of accountControl?.menu?.querySelectorAll('button')||[])button.disabled=locked;
+  for(const button of accountControl?.menu?.querySelectorAll('[data-profile-action]')||[])button.disabled=locked;
   // The pill's own state is the window's, and it is what it always was: a click is always offered,
   // and what the lock gates is the rows behind it (and, through the seam, the account dialogs).
   // The control disables its button while the `accountWorking` field it is given is true, and that
@@ -1318,17 +1318,10 @@ signin.innerHTML=`<button class="dialog-close" type="button" aria-label="Close s
    // for a website pill and wrong here - this window has always opened the MENU in that state, so
    // a player who dismissed the setup step can still reach My Profile, Settings or Sign out
    // (tests/desktop/wait-post-approval.electron.mjs holds that behaviour to the millisecond). The
-   // menu is the control's; only the five lines that place and open it are the window's, and they
-   // are the control's own arithmetic.
+   // drawer, and how it opens and closes, are the control's.
    pill.onclick=()=>{
     if(!held){accountAuth.open();return;}
-    const menu=accountControl?.menu;
-    if(!menu)return;
-    const box=pill.getBoundingClientRect();
-    menu.style.top=(box.bottom+8)+'px';
-    menu.style.right=Math.max(12,window.innerWidth-box.right)+'px';
-    menu.showPopover();
-    menu.querySelector('button')?.focus();
+    accountControl?.openMenu();
    };
   }
  }

@@ -583,7 +583,7 @@ test('the password floor is eight characters in every layer that states it',()=>
  assert.match(dialog,/export const PASSWORD_POLICY=\{min:8,max:128,help:'Use 8–128 characters\./);
  assert.match(dialog,/\[\.\.\.secret\]\.length<PASSWORD_POLICY\.min\|\|\[\.\.\.secret\]\.length>PASSWORD_POLICY\.max/);
  const profileForm=readRepo('site/company-profile.mjs');
- assert.match(profileForm,/import \{PASSWORD_POLICY\} from '\.\/company-auth\.mjs'/,'the change form on My Profile applies the same rule rather than its own');
+ assert.match(profileForm,/import \{PASSWORD_POLICY[^}]*\} from '\.\/company-auth\.mjs'/,'the change form on My Profile applies the same rule rather than its own');
  assert.match(profileForm,/length<PASSWORD_POLICY\.min\|\|length>PASSWORD_POLICY\.max/);
  const main=readRepo('desktop/main.cjs');
  assert.match(main,/length<8/);

@@ -17,7 +17,7 @@ const STATE='Zm9vYmFyYmF6cXV1eGNvcmdlZ3JhdWx0Z2FycGx5'.slice(0,43).padEnd(43,'a'
 const CODE='M.C523_BAY.2.U.fixture-code';
 const AUTHORIZE='https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize?client_id=fixture&response_type=code&redirect_uri='+encodeURIComponent(REDIRECT_URI)+'&code_challenge=fixture-challenge&code_challenge_method=S256&state='+STATE;
 const ACCOUNT={id:42,companyId:'EC-42',username:null,minecraftUuid:'01234567-89ab-cdef-0123-456789abcdef',minecraftName:'CaptainFixture',displayName:'CaptainFixture',roles:['member'],createdAt:'2026-10-26T12:00:00+00:00',passwordRequired:true,microsoftLinked:true,microsoftSubject:'a'.repeat(64),providers:['microsoft'],primaryProvider:'microsoft',picture:null,providerDetails:{microsoft:{gamertag:'Fixture Gamer'}}};
-const EXPIRES='2026-11-25T12:00:00+00:00';
+const EXPIRES=new Date(Date.now()+30*864e5).toISOString();
 const signedAccount=()=>({created:true,account:ACCOUNT,session:{token:'fixture-company-session',expiresAt:EXPIRES},emailStatus:'stored'});
 const memory=()=>{const values=new Map();return {getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k),values};};
 const atAccountPage={pathname:ACCOUNT_PATH};
@@ -301,7 +301,7 @@ test('the dialog and the account page draw their sign-in options from one module
  assert(page.includes("from '../signin-options.mjs'"),'the account page draws the shared options');
  assert(dialog.includes('createSignInOptions('),'the dialog builds them from the shared renderer');
  assert(page.includes('createSignInOptions('),'and so does the account page');
- for(const sentence of ['Sign in with Microsoft','Please sign up using an existing online account provider','there is no reset','Username or Email','Signing in to Easter Company…','Complete sign-in in your browser…','This provider is not configured.']){
+ for(const sentence of ['Sign in with Microsoft','Create your account with a provider','there is no reset','Username or Email','Signing in to Easter Company…','Complete sign-in in your browser…','This provider is not configured.']){
   assert(shared.includes(sentence),'the shared module owns this sentence: '+sentence);
   assert(!dialog.includes(sentence),'the dialog does not spell it again: '+sentence);
   assert(!page.includes(sentence),'the account page does not spell it again: '+sentence);

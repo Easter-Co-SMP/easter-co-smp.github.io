@@ -117,6 +117,7 @@ try{
 
  for(const [width,height] of [[1440,900],[800,600],[390,568]]){
   await page.setViewportSize({width,height});
+  await page.locator('.desktop-profile-menu').evaluate(node=>Promise.all(node.getAnimations().map(animation=>animation.finished)));
   const box=await page.locator('.desktop-profile-menu').boundingBox();
   assert(box.x>=0&&box.x+box.width<=width+1,'the account menu fits '+width+'px');
   assert(box.y>=0&&box.y+box.height<=height+1,'the account menu fits vertically at '+width+'px');

@@ -247,9 +247,9 @@ try {
     assert.equal(await menu.locator('.web-account-identity').isVisible(), true, `${mount}: the identity block is visible`);
     assert.deepEqual(
       await menu.evaluate(node => [...node.children].filter(child => !child.hidden && child.tagName !== 'P').map(child => child.className || child.tagName)),
-      ['web-account-identity', 'web-account-menu-rule', 'BUTTON', 'BUTTON', 'BUTTON', 'BUTTON'],
-      `${mount}: the order is the identity pair, a rule, then the actions`);
-    assert.deepEqual(await menu.locator('button').allTextContents(), ['My Profile', 'Linked Accounts', 'Settings', 'Sign out'], `${mount}: Settings sits among the actions, before Sign out`);
+      ['web-account-drawer-heading', 'web-account-identity', 'web-account-menu-rule', 'BUTTON', 'BUTTON', 'BUTTON', 'web-account-drawer-footer'],
+      `${mount}: the order is the heading, the identity pair, a rule, then the actions`);
+    assert.deepEqual(await menu.locator('button:not(.web-account-drawer-close)').allTextContents(), ['My Profile', 'Linked Accounts', 'Settings', 'Sign out'], `${mount}: Settings sits among the actions, before Sign out`);
     check(`${mount}: identity pair`, () => {});
 
     // ---- Settings opens the account-wide panel ----------------------------------------------

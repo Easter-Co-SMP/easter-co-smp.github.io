@@ -597,7 +597,7 @@ try{
     mark:face.classList.contains('web-account-face-mark'),painted:face.classList.contains('has-picture'),
     pillHeight:+button.getBoundingClientRect().height.toFixed(2)};
   });
-  const openOnClick=()=>bootPage.evaluate(()=>({menu:Boolean(document.querySelector('#web-account-menu:popover-open')),dialog:Boolean(document.querySelector('#desktop-company-signin[open]'))}));
+  const openOnClick=()=>bootPage.evaluate(()=>({menu:Boolean(document.querySelector('#web-account-menu[open]')),dialog:Boolean(document.querySelector('#desktop-company-signin[open]'))}));
   const meRequests=()=>requests.filter(request=>request.path.endsWith('/me')).length;
   // Seed through the tab's own storage before the cold load, and never carry a previous journey's
   // held read into this one.

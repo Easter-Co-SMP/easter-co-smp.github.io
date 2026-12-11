@@ -197,7 +197,7 @@ try{
  const signedOut=await page.evaluate(async()=>{
   const nav=document.querySelector('.desktop-account-nav'),menu=document.querySelector('.desktop-profile-menu');
   return {header:(nav?.innerText||'').trim(),label:nav?.getAttribute('aria-label')||'',haspopup:nav?.getAttribute('aria-haspopup')||'',
-   menuOpen:Boolean(menu?.matches(':popover-open')),chooserOpen:Boolean(document.querySelector('#desktop-company-signin')?.open),
+   menuOpen:Boolean(menu?.open),chooserOpen:Boolean(document.querySelector('#desktop-company-signin')?.open),
    account:(await window.easterDesktop.status()).account};
  });
  assert.equal(held.logout.released.length,0,'the header is read while the logout call is still open');
@@ -212,7 +212,7 @@ try{
  const clicked=await page.evaluate(()=>{
   const menu=document.querySelector('.desktop-profile-menu'),button=document.querySelector('#desktop-company-signin .company-microsoft');
   const box=button?.getBoundingClientRect();
-  return {menuOpen:Boolean(menu?.matches(':popover-open')),heading:(menu?.querySelector('.web-account-identity-name')?.textContent||'').trim(),
+  return {menuOpen:Boolean(menu?.open),heading:(menu?.querySelector('.web-account-identity-name')?.textContent||'').trim(),
    chooserOpen:Boolean(document.querySelector('#desktop-company-signin')?.open),button:box?{w:Math.round(box.width),h:Math.round(box.height)}:null};
  });
  assert.equal(held.logout.released.length,0,'the click lands inside the held logout too, not after it');
