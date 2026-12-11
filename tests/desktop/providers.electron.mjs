@@ -78,7 +78,7 @@ try{
  const linkedAccounts=page.locator('#company-linked-accounts');await linkedAccounts.waitFor();
  assert.equal(await linkedAccounts.getByLabel('Display name',{exact:true}).count(),0,'Linked Accounts carries nothing about the profile');
  await linkedAccounts.getByRole('button',{name:'Connect Google',exact:true}).click();
- await linkedAccounts.getByText('Google · linked',{exact:true}).waitFor();
+ await linkedAccounts.locator('.company-provider-link').filter({hasText:'Google'}).getByText('Connected',{exact:true}).waitFor();
  state=await page.evaluate(()=>window.easterDesktop.status());assert.deepEqual(state.account.providers,['discord','google']);
  assert.equal(state.account.primaryProvider,'discord');
  await linkedAccounts.getByRole('button',{name:'Close Linked Accounts',exact:true}).click();

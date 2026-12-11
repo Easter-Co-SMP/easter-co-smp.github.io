@@ -57,7 +57,7 @@ try{
  await page.getByRole('button',{name:'My Profile',exact:true}).click();
  const myProfilePanel=page.locator('#company-profile');await myProfilePanel.waitFor();
  assert(!(await myProfilePanel.innerText()).includes('@example.com'),'My Profile prints no address either: the list is behind its own button');
- await myProfilePanel.getByRole('button',{name:'Verified emails',exact:true}).click();
+ await myProfilePanel.getByRole('button',{name:'Manage emails',exact:true}).click();
  const emailsPanel=page.locator('#desktop-company-emails');
  await emailsPanel.locator('input[name=email]').first().waitFor();
  const verifiedAddress=await emailsPanel.locator('input[name=email]').first().inputValue();
@@ -81,7 +81,7 @@ try{
  await page.keyboard.press('Escape');await emailsPanel.waitFor({state:'hidden'});
  await page.locator('.desktop-account-nav').click();
  await page.getByRole('button',{name:'My Profile',exact:true}).click();
- await page.locator('#company-profile').getByRole('button',{name:'Verified emails',exact:true}).click();
+ await page.locator('#company-profile').getByRole('button',{name:'Manage emails',exact:true}).click();
  await emailsPanel.locator('input[name=email]').first().waitFor();
  await page.waitForFunction(()=>document.querySelector('#desktop-company-emails input[name=email]')?.checked===true);
  assert.equal(await emailsPanel.locator('input[name=email]').first().isChecked(),true,'the saved choice is read back from the account service');

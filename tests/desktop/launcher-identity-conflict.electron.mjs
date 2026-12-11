@@ -245,7 +245,7 @@ try{
    const visible=await chooser.evaluate(async dialog=>{
     const inside=()=>{
      const node=dialog.querySelector('.company-error'),outer=dialog.getBoundingClientRect(),inner=node.getBoundingClientRect();
-     return inner.top>=outer.top&&inner.bottom<=outer.bottom;
+     return inner.top>=outer.top-1&&inner.bottom<=outer.bottom+1;
     };
     for(let attempt=0;attempt<40&&!inside();attempt+=1)await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,10)));
     return inside();

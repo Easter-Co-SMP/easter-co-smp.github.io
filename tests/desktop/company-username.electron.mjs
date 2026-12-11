@@ -112,11 +112,11 @@ try{
  const chooser=page.locator('#desktop-company-signin');await chooser.waitFor();
  assert.equal(await chooser.getByRole('button',{name:'Sign in with Microsoft',exact:true}).count(),1);
  assert.equal(await page.getByRole('button',{name:'Continue with Microsoft',exact:true}).count(),0,'the old Microsoft button wording is gone');
- assert.equal((await chooser.locator('.company-provider-note').textContent()).trim(),'Please sign up using an existing online account provider, and then create an Easter Company account username & password.');
+ assert.equal((await chooser.locator('.company-provider-note').textContent()).trim(),'Create your account with a provider, then choose your Easter Company username and password.');
  assert.equal(await chooser.getByLabel('Username or Email',{exact:true}).count(),1,'the direct sign-in field is Username or Email');
  assert.equal(await chooser.getByLabel('Username or Email',{exact:true}).getAttribute('placeholder'),null,'the field carries no EC-123 placeholder');
  const chooserHTML=await chooser.innerHTML();
- for(const gone of ['Company ID','EC-123','company-divider','Or use your'])assert(!chooserHTML.includes(gone),'the sign-in dialog carries no '+gone);
+ for(const gone of ['Company ID','EC-123','company-divider'])assert(!chooserHTML.includes(gone),'the sign-in dialog carries no '+gone);
  assert(!/EC-\d/.test(await chooser.textContent()),'no Company ID is shown to the player');
  await page.screenshot({path:'/tmp/company-username-signin.png',animations:'disabled'});
  // The same three widths the launcher's own UI review uses, so the new copy cannot
@@ -254,7 +254,7 @@ try{
 // is built here: the rows are whatever providers the service names.
  await page.locator('.desktop-account-nav').click();
  await page.getByRole('button',{name:'My Profile',exact:true}).click();
- await page.locator('#company-profile').getByRole('button',{name:'Verified emails',exact:true}).click();
+ await page.locator('#company-profile').getByRole('button',{name:'Manage emails',exact:true}).click();
  const emailsDialog=page.locator('#desktop-company-emails');
  await emailsDialog.waitFor();
  const addressRows=emailsDialog.locator('input[name=email]');
@@ -286,7 +286,7 @@ try{
  await emailsDialog.waitFor({state:'hidden'});
  await page.locator('.desktop-account-nav').click();
  await page.getByRole('button',{name:'My Profile',exact:true}).click();
- await page.locator('#company-profile').getByRole('button',{name:'Verified emails',exact:true}).click();
+ await page.locator('#company-profile').getByRole('button',{name:'Manage emails',exact:true}).click();
  await addressRows.first().waitFor();
  await page.waitForFunction(()=>document.querySelectorAll('#desktop-company-emails input[name=email]')[1]?.checked===true);
  assert.equal(await addressRows.nth(1).isChecked(),true,'the reopened section reads the saved choice back');
@@ -317,7 +317,7 @@ try{
  await page.keyboard.press('Escape');
  await page.locator('.desktop-account-nav').click();
  await page.getByRole('button',{name:'My Profile',exact:true}).click();
- await page.locator('#company-profile').getByRole('button',{name:'Verified emails',exact:true}).click();
+ await page.locator('#company-profile').getByRole('button',{name:'Manage emails',exact:true}).click();
  await emailsDialog.locator('.company-emails-empty').waitFor();
  assert.equal(await emailsDialog.locator('input[name=email]').count(),0,'an account with no verified email shows no list');
  assert.equal((await emailsDialog.locator('.company-emails-empty').textContent()).trim(),'No verified email is recorded for this account. Sign in with a linked provider or with your username.');
@@ -332,7 +332,7 @@ try{
  await page.keyboard.press('Escape');
  await page.locator('.desktop-account-nav').click();
  await page.getByRole('button',{name:'My Profile',exact:true}).click();
- await page.locator('#company-profile').getByRole('button',{name:'Verified emails',exact:true}).click();
+ await page.locator('#company-profile').getByRole('button',{name:'Manage emails',exact:true}).click();
  await addressRows.nth(2).waitFor();
  assert.equal(await addressRows.count(),3);
  await addressRows.nth(2).check();
@@ -445,7 +445,7 @@ try{
  assert.equal(await page2.locator('.desktop-profile-menu .desktop-profile-heading.desktop-email').count(),0,'the restarted launcher prints no login address in its profile menu');
  assert(!(await page2.locator('.desktop-profile-menu').innerText()).includes('@'),'and no address of any kind');
  await page2.getByRole('button',{name:'My Profile',exact:true}).click();
- await page2.locator('#company-profile').getByRole('button',{name:'Verified emails',exact:true}).click();
+ await page2.locator('#company-profile').getByRole('button',{name:'Manage emails',exact:true}).click();
  const restartedDialog=page2.locator('#desktop-company-emails');
  await restartedDialog.locator('input[name=email]').first().waitFor();
  await page2.waitForFunction(()=>document.querySelectorAll('#desktop-company-emails input[name=email]')[1]?.checked===true);

@@ -321,7 +321,7 @@ try{
  await page.locator('.desktop-profile-menu [data-profile-action=myProfile]').click();
  const myProfilePanel=page.locator('#company-profile');
  await myProfilePanel.waitFor();
- await myProfilePanel.getByRole('button',{name:'Verified emails',exact:true}).click();
+ await myProfilePanel.getByRole('button',{name:'Manage emails',exact:true}).click();
  const emailsPanel=page.locator('#desktop-company-emails');
  await emailsPanel.locator('input[name=email]').first().waitFor();
  assert.equal(await emailsPanel.locator('input[name=email]').count(),2,'both verified addresses are listed');
