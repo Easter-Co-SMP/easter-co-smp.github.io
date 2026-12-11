@@ -32,7 +32,8 @@
   "overrides": {
     "undici": "7.30.1",
     "@xmcl/unzip": "2.1.2",
-    "@xmcl/file-transfer": "2.1.4"
+    "@xmcl/file-transfer": "2.1.4",
+    "css-what": "8.1.0"
   },
   "devDependencies": {
     "electron": "44.7.2",
