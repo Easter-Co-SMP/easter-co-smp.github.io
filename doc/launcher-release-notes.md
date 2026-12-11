@@ -1,3 +1,13 @@
+# Easter Company launcher 1.0.61
+
+- Your account menu is now a drawer, with Sign out at the bottom.
+- Sign-in, settings and profile windows look and work the same here as on the website and in
+  e-app.
+- Your account picture now appears in the launcher.
+- The Vim setting is saved to your account, and its switch shows whether it is on.
+- The settings window looks right in dark mode.
+
+
 # Easter Company launcher 1.0.60
 
 - The Store entry inside the launcher now follows your account. It is hidden until you sign
