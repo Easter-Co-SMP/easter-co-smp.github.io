@@ -475,7 +475,7 @@ adopted, and are recorded here so a later reader is not surprised:
 
 That journey signs a synthetic player up end to end, so it drives the **real** account
 handler and the real store rather than a stub: `tests/launcher_api_fixture.py` in
-`/root/easter-co-cloud`, on loopback 18796, over the service's in-memory DynamoDB backend (no
+`/root/e-cloud`, on loopback 18796, over the service's in-memory DynamoDB backend (no
 database and no server since 2026-11-01). None of it touches AWS or the network, and none of
 it is optional — without the fixture the journey fails early on an unreachable account
 service, and the failure reads like a launcher bug.
@@ -488,8 +488,8 @@ Start it, from the cloud repository, before running the journey:
     docker exec identity-fixture-pg pg_isready -U postgres   # "accepting connections"
 
     # 2. the fixture API itself, on 127.0.0.1:18796
-    cd /root/easter-co-cloud
-    PYTHONPATH=/root/easter-co-cloud \
+    cd /root/e-cloud
+    PYTHONPATH=/root/e-cloud \
       EASTER_API_FIXTURE_PORT=18796 \
       .venv/bin/python tests/launcher_api_fixture.py
 
@@ -561,8 +561,8 @@ needs it on **18797**, not 18796. Run it like this, from a clean start:
     docker start identity-fixture-pg
     docker exec identity-fixture-pg pg_isready -U postgres   # "accepting connections"
 
-    cd /root/easter-co-cloud
-    PYTHONPATH=/root/easter-co-cloud \
+    cd /root/e-cloud
+    PYTHONPATH=/root/e-cloud \
       EASTER_API_FIXTURE_PORT=18797 \
       EASTER_PROVIDER_FIXTURE=1 \
       .venv/bin/python tests/launcher_api_fixture.py

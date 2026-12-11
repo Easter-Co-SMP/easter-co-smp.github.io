@@ -89,7 +89,7 @@ for (let i = 0; i < args.length; i++) {
 }
 
 // ---------------------------------------------------------------- constants
-const cloudRepo = process.env.EASTER_CLOUD_REPO || '/root/easter-co-cloud';
+const cloudRepo = process.env.EASTER_CLOUD_REPO || '/root/e-cloud';
 const fixtureScript = path.join(cloudRepo, 'tests', 'launcher_api_fixture.py');
 const fixturePython = process.env.EASTER_CLOUD_PYTHON || path.join(cloudRepo, '.venv', 'bin', 'python');
 const pgContainer = 'identity-fixture-pg';
