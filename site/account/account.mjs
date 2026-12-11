@@ -192,7 +192,12 @@ function signedIn(){
  // Nothing is left on screen for the frame before the new document takes over: the root is
  // emptied rather than filled, so this page paints no account, no note and no button of its own.
  root.replaceChildren();
- location.replace(takeTarget()||new URL('../',location.href));
+ // On easter.company the session is written to the launcher's shared copy by message; leaving
+ // before that lands would lose the sign-in (site/web-account.mjs, frameStorage).
+ const leave=()=>location.replace(takeTarget()||new URL('../',location.href));
+ const pending=bridge?.saved?.();
+ if(pending)pending.then(leave);
+ else leave();
 }
 
 // The signed-out answer is the shared panel, one node, whether or not the service has answered

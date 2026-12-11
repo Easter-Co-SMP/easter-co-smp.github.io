@@ -30,10 +30,74 @@ const atRedirect=where=>{
  try{return where.pathname===ACCOUNT_PATH;}
  catch{return false;}
 };
+// ONE SIGN-IN FOR BOTH SITES (Owen, 2026-12-11). The session is kept by launcher.easter.company;
+// easter.company reads and writes it through that site's site/session-frame.html, so signing in or
+// out on either site does it on both, and in every open tab. See session-frame.js for why this is
+// a frame and not a cookie.
+const SESSION_HOME='https://launcher.easter.company';
+const SESSION_GUESTS=['https://easter.company'];
+// How long a page waits for the frame before keeping its session to itself, as it did before.
+const FRAME_WAIT_MS=5000;
+function frameStorage(home,{local=null,doc=globalThis.document,win=globalThis}={}){
+ let cache=null,target=null,subscriber=null,sequence=0,pendingWrite=null;
+ const waiting=new Map();
+ const frame=doc.createElement('iframe');
+ frame.hidden=true;frame.tabIndex=-1;frame.title='Easter Company session';frame.setAttribute('aria-hidden','true');
+ frame.src=home+'/session-frame.html';
+ const post=message=>{
+  const id=++sequence;
+  const saved=new Promise(done=>{waiting.set(id,done);setTimeout(()=>{waiting.delete(id);done();},FRAME_WAIT_MS);});
+  target.postMessage({type:'easter-session',id,...message},home);
+  return saved;
+ };
+ let lastWrite=Promise.resolve();
+ const write=message=>{if(target)lastWrite=post(message);else pendingWrite=message;};
+ const readLocal=()=>{try{return local?.getItem(SESSION_KEY)??null;}catch{return null;}};
+ const dropLocal=()=>{try{local?.removeItem(SESSION_KEY);}catch{}};
+ const hydrated=new Promise(done=>{
+  const timer=setTimeout(()=>{
+   // No frame: this page keeps its own copy, exactly as before the session was shared.
+   cache=pendingWrite?pendingWrite.value??null:readLocal();
+   done(false);
+  },FRAME_WAIT_MS);
+  win.addEventListener('message',event=>{
+   if(event.origin!==home||event.source!==frame.contentWindow)return;
+   const message=event.data;
+   if(!message||message.type!=='easter-session')return;
+   if(message.op==='value'&&!target){
+    clearTimeout(timer);target=frame.contentWindow;cache=message.value??null;
+    // A session this site kept on its own before the two were shared moves into the shared one,
+    // once; after that this site keeps no copy of its own.
+    const own=readLocal();
+    if(own&&!cache){cache=own;write({op:'set',value:own});}
+    dropLocal();
+    if(pendingWrite){const next=pendingWrite;pendingWrite=null;cache=next.value??null;write(next);}
+    done(true);
+   }else if(message.op==='saved'){waiting.get(message.id)?.();waiting.delete(message.id);}
+   else if(message.op==='changed'){cache=message.value??null;subscriber?.(cache);}
+  });
+ });
+ (doc.body||doc.documentElement).append(frame);
+ frame.addEventListener('load',()=>{try{frame.contentWindow.postMessage({type:'easter-session',op:'hello'},home);}catch{}});
+ return {
+  shared:true,hydrated,
+  getItem:key=>key===SESSION_KEY?cache:null,
+  setItem:(key,value)=>{if(key!==SESSION_KEY)return;cache=String(value);if(target)write({op:'set',value:cache});else{pendingWrite={op:'set',value:cache};try{local?.setItem(SESSION_KEY,cache);}catch{}}},
+  removeItem:key=>{if(key!==SESSION_KEY)return;cache=null;if(target)write({op:'remove'});else{pendingWrite={op:'remove'};dropLocal();}},
+  subscribe:fn=>{subscriber=fn;},
+  // Resolves once every write so far has reached the shared copy, for a page about to leave.
+  saved:()=>lastWrite,
+ };
+}
+
 // Browser-only account capability. Never assigned to window.easterDesktop. No native,
 // game, filesystem, updater or shell operation is available to the website.
 export function createWebAccount({storage,client=new AccountClient({client:'website/1'}),openWindow=(...args)=>window.open(...args),navigate=url=>location.assign(url),changed=()=>{},microsoftBrowser=createMicrosoftSignIn(),where=globalThis.location}={}){
- let persistent=false;
+ let persistent=storage?.shared===true;
+ if(storage===undefined&&SESSION_GUESTS.includes(where?.origin)&&globalThis.document){
+  let local=null;try{local=globalThis.localStorage;}catch{}
+  storage=frameStorage(SESSION_HOME,{local});persistent=true;
+ }
  if(storage===undefined){
   try{
    storage=globalThis.localStorage;
@@ -78,14 +142,19 @@ export function createWebAccount({storage,client=new AccountClient({client:'webs
  function storedSession(saved){
   try{return companySession({session:{token:saved.token,expiresAt:saved.expiresAt},account:saved.account});}catch{return null;}
  }
- if(persistent&&typeof globalThis.addEventListener==='function'){
+ // Another tab, on this site or (through the shared frame) the other one, changed the session.
+ function changedElsewhere(value){
+  generation++;clearTimeout(expiryTimer);
+  let saved;try{saved=value&&JSON.parse(value);}catch{}
+  session=storedSession(saved);
+  if(session&&session.expiresAt<=Date.now())session=null;
+  arm();emit();
+ }
+ if(storage?.shared===true)storage.subscribe(changedElsewhere);
+ else if(persistent&&typeof globalThis.addEventListener==='function'){
   globalThis.addEventListener('storage',event=>{
    if(event.storageArea!==storage||(event.key!==SESSION_KEY&&event.key!==null))return;
-   generation++;clearTimeout(expiryTimer);
-   let saved;try{saved=event.newValue&&JSON.parse(event.newValue);}catch{}
-   session=storedSession(saved);
-   if(session&&session.expiresAt<=Date.now())session=null;
-   arm();emit();
+   changedElsewhere(event.newValue);
   });
  }
  function token(){
@@ -105,6 +174,7 @@ export function createWebAccount({storage,client=new AccountClient({client:'webs
   finally{working=false;emit();}
  }
  const ready=(async()=>{
+  if(storage?.hydrated)await storage.hydrated;
   let saved;try{saved=JSON.parse(storage?.getItem(SESSION_KEY)||'null');}catch{}
   if(!saved)return;
   if(typeof saved.token!=='string'||!saved.token||saved.token.length>8192||!Number.isFinite(saved.expiresAt)||saved.expiresAt<=Date.now()){forget();return;}
@@ -136,7 +206,9 @@ export function createWebAccount({storage,client=new AccountClient({client:'webs
   finally{booting=false;emit();}
  })();
  const bridge={
-  mode:'web',ready,getState:state,subscribe(fn){listeners.add(fn);fn(state());return()=>listeners.delete(fn);},
+  mode:'web',ready,getState:state,
+  // A page about to navigate away waits for this, so the session it just saved is not lost.
+  saved:()=>storage?.saved?.()??null,subscribe(fn){listeners.add(fn);fn(state());return()=>listeners.delete(fn);},
   loginCompany:(identifier,password)=>run(async()=>{await ready;if(session)throw Error('Sign out before using another account.');save(await client.loginPassword(identifier,password));}),
   checkCompanyUsername:username=>run(async()=>client.usernameAvailable(username)),
   setCompanyPassword:(password,replace=false,username)=>run(async()=>save(await read(()=>client.setPassword(token(),password,replace,username)))),
