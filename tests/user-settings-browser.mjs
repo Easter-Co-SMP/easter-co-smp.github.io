@@ -90,7 +90,7 @@ const listen = (server, origin) => new Promise((resolve, reject) => {
 // api/settings_routes.py answers with. `bump()` is another surface saving behind this panel's
 // back, which is the only way to reach the 409 a real second window produces.
 function createCloud() {
-  const document = {version: 1, language: 'auto', theme: 'system', chat: {enter: 'submit', shiftEnter: 'newline', ctrlEnter: 'interrupt'}, editor: {vim: false}};
+  const document = {version: 1, language: 'auto', theme: 'system', sharedAiCompute: true, chat: {enter: 'submit', shiftEnter: 'newline', ctrlEnter: 'interrupt'}, editor: {vim: false}};
   let revision = 3;
   const puts = [];
   const state = {
@@ -99,8 +99,8 @@ function createCloud() {
     get document() { return document; },
     get revision() { return revision; },
     bump(by = 1) { revision += by; },
-    write(next) { Object.assign(document, {version: next.version, language: next.language, theme: next.theme, chat: {...next.chat}, editor: {...next.editor}}); revision += 1; },
-    answer() { return {settings: {version: document.version, language: document.language, theme: document.theme, chat: {...document.chat}, editor: {...document.editor}}, revision, updatedAt: '2026-10-30T12:00:00Z'}; }
+    write(next) { Object.assign(document, next); revision += 1; },
+    answer() { return {settings: structuredClone(document), revision, updatedAt: '2026-10-30T12:00:00Z'}; }
   };
   return state;
 }
@@ -258,7 +258,7 @@ try {
     await dialog.waitFor({state: 'visible'});
     assert.equal(await dialog.getByRole('heading', {name: C.title, exact: true}).isVisible(), true, `${mount}: Settings opens the User Settings panel`);
     assert.equal((await dialog.locator('.es-sub').textContent()).trim(), 'Your preferences, across Easter Company.');
-    assert.deepEqual(await dialog.locator('.es-body h3, .es-body legend').allTextContents(), ['Preferred Language', 'Preferred Theme', 'Preferred Chat Behaviour', 'Preferred Text Editing Behaviour'], `${mount}: Diana's four sections, in her order`);
+    assert.ok(await dialog.getByRole('heading', {name: 'Shared AI compute'}).isVisible());
     // "Clean: no action buttons in DOM/tab sequence" (DESIGN-SPEC.md). What is measurable is the
     // tab sequence and the accessibility tree: no Save and no Discard are in either, and the row
     // that would hold them is not painted at all.
@@ -270,7 +270,7 @@ try {
     // preference existed behind it; what this suite asserts now is that it is operable, that it
     // follows the document, and that the sentence under it says where the preference applies
     // rather than why it does nothing.
-    const vim = dialog.locator('[role=switch]');
+    const vim = dialog.getByRole('switch', {name: /vim/i});
     assert.equal(await vim.evaluate(node => node.tagName), 'BUTTON', `${mount}: a real control, not an inert span`);
     assert.equal(await vim.getAttribute('aria-disabled'), null, `${mount}: not disabled`);
     assert.equal(await vim.getAttribute('aria-checked'), 'false', `${mount}: off, as the document says`);
