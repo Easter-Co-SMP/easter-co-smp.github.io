@@ -258,13 +258,25 @@ try {
     await dialog.waitFor({state: 'visible'});
     assert.equal(await dialog.getByRole('heading', {name: C.title, exact: true}).isVisible(), true, `${mount}: Settings opens the User Settings panel`);
     assert.equal((await dialog.locator('.es-sub').textContent()).trim(), 'Your preferences, across Easter Company.');
-    assert.ok(await dialog.getByRole('heading', {name: 'Shared AI compute'}).isVisible());
+    assert.deepEqual(await dialog.locator('.es-body h3, .es-body legend').allTextContents(), [
+      'Preferred Language', 'Preferred Theme', 'Preferred Chat Behaviour',
+      'Preferred Text Editing Behaviour', 'Shared AI compute',
+    ]);
     // "Clean: no action buttons in DOM/tab sequence" (DESIGN-SPEC.md). What is measurable is the
     // tab sequence and the accessibility tree: no Save and no Discard are in either, and the row
     // that would hold them is not painted at all.
     assert.equal(await dialog.getByRole('button', {name: C.buttons.save}).count(), 0, `${mount}: a clean panel offers no Save button in its tab sequence or its accessibility tree`);
     assert.equal(await dialog.getByRole('button', {name: C.buttons.discard}).count(), 0, `${mount}: and no Discard either`);
     assert.equal(await dialog.locator('.es-actions').evaluate(node => getComputedStyle(node).display), 'none', `${mount}: the action row is not painted while clean`);
+    const compute = dialog.getByRole('switch', {name: 'Share AI compute with people on my e-server instances'});
+    assert.equal(await compute.getAttribute('aria-checked'), 'true');
+    const computeRevision = cloud.revision;
+    await compute.click();
+    await dialog.getByRole('button', {name: C.buttons.save}).click();
+    await dialog.waitFor({state: 'hidden'});
+    assert.deepEqual(cloud.puts.shift(), {settings: {sharedAiCompute: false}, revision: computeRevision});
+    await openSettings(page);
+    assert.equal(await compute.getAttribute('aria-checked'), 'false');
     // THE VIM SWITCH IS A REAL CONTROL EVERYWHERE (Owen, 2026-11-08: "vim keys are disabled on the
     // site, need to be enabled globally"). It was an inert <span aria-disabled=true> until the
     // preference existed behind it; what this suite asserts now is that it is operable, that it
