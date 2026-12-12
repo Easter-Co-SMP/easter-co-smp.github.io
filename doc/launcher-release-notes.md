@@ -1,3 +1,9 @@
+# Easter Company launcher 1.0.62
+
+- Choose your navigation style and Shared AI compute in your account settings.
+- Saving settings in the launcher keeps those choices.
+
+
 # Easter Company launcher 1.0.61
 
 - Your account menu is now a drawer, with Sign out at the bottom.
