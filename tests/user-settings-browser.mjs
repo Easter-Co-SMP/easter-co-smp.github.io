@@ -260,7 +260,7 @@ try {
     assert.equal((await dialog.locator('.es-sub').textContent()).trim(), 'Your preferences, across Easter Company.');
     assert.deepEqual(await dialog.locator('.es-body h3, .es-body legend').allTextContents(), [
       'Preferred Language', 'Preferred Theme', 'Preferred Chat Behaviour',
-      'Preferred Text Editing Behaviour', 'Shared AI compute',
+      'Preferred Text Editing Behaviour', 'Shared AI compute', 'Error reports',
     ]);
     // "Clean: no action buttons in DOM/tab sequence" (DESIGN-SPEC.md). What is measurable is the
     // tab sequence and the accessibility tree: no Save and no Discard are in either, and the row
@@ -277,6 +277,16 @@ try {
     assert.deepEqual(cloud.puts.shift(), {settings: {sharedAiCompute: false}, revision: computeRevision});
     await openSettings(page);
     assert.equal(await compute.getAttribute('aria-checked'), 'false');
+    // Error reports are on by default and turned off the same way (Owen, 2026-12-15).
+    const reports = dialog.getByRole('switch', {name: 'Send error reports to Easter Company'});
+    assert.equal(await reports.getAttribute('aria-checked'), 'true');
+    const reportsRevision = cloud.revision;
+    await reports.click();
+    await dialog.getByRole('button', {name: C.buttons.save}).click();
+    await dialog.waitFor({state: 'hidden'});
+    assert.deepEqual(cloud.puts.shift(), {settings: {errorReports: false}, revision: reportsRevision});
+    await openSettings(page);
+    assert.equal(await reports.getAttribute('aria-checked'), 'false');
     // THE VIM SWITCH IS A REAL CONTROL EVERYWHERE (Owen, 2026-11-08: "vim keys are disabled on the
     // site, need to be enabled globally"). It was an inert <span aria-disabled=true> until the
     // preference existed behind it; what this suite asserts now is that it is operable, that it
