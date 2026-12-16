@@ -518,6 +518,36 @@ try {
     console.log('PASS reduced motion: no translation at all, the outlines and the blocked-close copy appear immediately, and nothing substitutes a different animation');
   }
 
+  // ---- a slow language list: fetching is said, and a saved language is never "Automatic" ------
+  {
+    const context = await browser.newContext({viewport: {width: 1280, height: 900}});
+    const page = await context.newPage();
+    let release;
+    const held = new Promise(done => { release = done; });
+    const cloud = createCloud();
+    await context.addInitScript(SEED_SESSION, [SESSION_KEY, JSON.stringify({token: 'fixture-session-not-a-real-credential', expiresAt: Date.now() + 3600000, account})]);
+    await context.route(api + '/**', async route => {
+      const path = new URL(route.request().url()).pathname;
+      if (path === '/v2/accounts/me') return route.fulfill(json({account}));
+      if (path === '/v2/accounts/settings/languages') { await held; return route.fulfill(json(CATALOGUE)); }
+      const answer = cloud.answer();
+      answer.settings = {...answer.settings, language: 'de_de'};
+      return route.fulfill(json(answer));
+    });
+    await page.goto(LAUNCHER_ORIGIN + '/');
+    await page.getByRole('button', {name: 'Account options'}).waitFor();
+    await openSettings(page);
+    const dialog = settingsDialog(page);
+    await dialog.getByText('Deutsch (Deutschland)').first().waitFor();
+    assert.equal(await dialog.getByText('Your saved language').count(), 1);
+    assert.equal((await dialog.locator('#es-language-picker .es-help').last().textContent()).trim(), 'Fetching languages…');
+    release();
+    await page.waitForFunction(() => /matching languages/.test(document.querySelector('#es-language-picker').textContent));
+    assert.equal(await dialog.getByText('Your saved language').count(), 0);
+    await context.close();
+    console.log('PASS slow languages: the list says it is being fetched and the saved language keeps its name');
+  }
+
   // ---- a fresh account: the first save names no revision at all ------------------------------
   // The service answers revision 0 for an account that has never saved, and `revision: null` is
   // its way of saying "only if no row exists". That is the path every new member takes, and it is
