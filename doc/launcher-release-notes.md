@@ -1,3 +1,13 @@
+# Easter Company launcher 1.0.63
+
+# Easter Company launcher 1.0.63
+
+- Settings has a new switch, Send error reports. It is on by default, and you can turn it off at
+  any time. The privacy policy says what a report contains and what it leaves out.
+- The language setting says when the list is still being fetched, and keeps the name of the language
+  you saved.
+
+
 # Easter Company launcher 1.0.62
 
 - Choose your navigation style and Shared AI compute in your account settings.
