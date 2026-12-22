@@ -129,6 +129,15 @@ async function openMenu(page) {
   await page.getByRole('button', {name: 'Account options'}).click();
   await page.locator('#web-account-menu').waitFor({state: 'visible'});
 }
+// Privacy (api/privacy.py): one fake service, reset per surface.
+const PRIVACY = {mode: 'public', key: null};
+function privacyAnswer(request) {
+  const body = request.method() === 'POST' ? request.postDataJSON() : null;
+  if (body?.action === 'mode') { PRIVACY.mode = body.mode; if (body.mode === 'public') PRIVACY.key = null; }
+  if (body?.action === 'key') { PRIVACY.key = {expiresAt: new Date(Date.now() + 1800000).toISOString()}; return {key: 'ABCD0123EFGH4567JKMN89PQRSTVWXYZ', expiresAt: PRIVACY.key.expiresAt}; }
+  if (body?.action === 'expire') { PRIVACY.key = null; return {withdrawn: 2, mode: PRIVACY.mode, key: null}; }
+  return {mode: PRIVACY.mode, key: PRIVACY.key};
+}
 const settingsDialog = page => page.locator('#easter-user-settings');
 async function openSettings(page) {
   await openMenu(page);
@@ -187,6 +196,7 @@ try {
   // -------------------------------------------------------------------------------------------
   const runSurface = async (mount, origin, {width = 1280, height = 900} = {}) => {
     const cloud = createCloud();
+    PRIVACY.mode = 'public'; PRIVACY.key = null;
     const context = await browser.newContext({viewport: {width, height}});
     const page = await context.newPage();
     const errors = [];
@@ -213,6 +223,7 @@ try {
       const body = method === 'PUT' || method === 'POST' ? request.postDataJSON() : null;
       if (url.pathname === '/v2/accounts/me') return route.fulfill(json({account}));
       if (url.pathname === '/v2/accounts/settings/languages') return route.fulfill(json(CATALOGUE));
+      if (url.pathname === '/v2/accounts/privacy') return route.fulfill(json(privacyAnswer(route.request())));
       if (url.pathname === '/v2/accounts/settings') {
         if (method === 'GET') { cloud.gets += 1; return route.fulfill(json(cloud.answer())); }
         if (method === 'PUT') {
@@ -260,7 +271,7 @@ try {
     assert.equal((await dialog.locator('.es-sub').textContent()).trim(), 'Your preferences, across Easter Company.');
     assert.deepEqual(await dialog.locator('.es-body h3, .es-body legend').allTextContents(), [
       'Preferred Language', 'Preferred Theme', 'Preferred Chat Behaviour',
-      'Preferred Text Editing Behaviour', 'Shared AI compute', 'Error reports',
+      'Preferred Text Editing Behaviour', 'Shared AI compute', 'Error reports', 'Privacy',
     ]);
     // "Clean: no action buttons in DOM/tab sequence" (DESIGN-SPEC.md). What is measurable is the
     // tab sequence and the accessibility tree: no Save and no Discard are in either, and the row
@@ -449,6 +460,24 @@ try {
     await page.keyboard.press('Escape');
     check(`${mount}: blocked-close nudge`, () => {});
 
+    // PRIVACY: public by default; private shows the key controls; a key is shown once, grouped in
+    // fours; Expire now ends it and says how many invitations it withdrew.
+    await openSettings(page);
+    const privacy = dialog.locator('#account-privacy');
+    await page.waitForFunction(() => document.querySelector('#account-privacy input[value="public"]')?.checked === true);
+    assert.equal(await privacy.locator('.es-key').isHidden(), true, `${mount}: a public account shows no key`);
+    await privacy.locator('input[value="private"]').check();
+    await page.waitForFunction(() => document.querySelector('#account-privacy input[value="private"]')?.checked === true);
+    assert.equal(PRIVACY.mode, 'private', `${mount}: Private is written at once, without Save`);
+    await privacy.getByRole('button', {name: 'Generate key'}).click();
+    await page.waitForFunction(() => document.querySelector('#account-privacy .es-key-value')?.textContent.startsWith('ABCD 0123'));
+    if (process.env.PROBE_SHOTS) await privacy.screenshot({path: `${process.env.PROBE_SHOTS}/privacy-${mount}.png`});
+    await privacy.getByRole('button', {name: 'Expire now'}).click();
+    await page.waitForFunction(() => document.querySelector('#account-privacy .es-privacy-note')?.textContent.includes('2 pending invitations were withdrawn'));
+    assert.equal(PRIVACY.key, null, `${mount}: Expire now ended the key`);
+    await page.keyboard.press('Escape');
+    check(`${mount}: privacy`, () => {});
+
     // An unrelated script error on the corporate page (it ships its own download widget) is not
     // this component's failure, so the assertion is about the modules under test.
     const ours = errors.filter(message => /account-control|user-settings|web-account|company-auth/.test(message));
@@ -474,6 +503,7 @@ try {
       const url = new URL(route.request().url());
       if (url.pathname === '/v2/accounts/me') return route.fulfill(json({account}));
       if (url.pathname === '/v2/accounts/settings/languages') return route.fulfill(json(CATALOGUE));
+      if (url.pathname === '/v2/accounts/privacy') return route.fulfill(json(privacyAnswer(route.request())));
       if (url.pathname === '/v2/accounts/settings') return route.fulfill(json(cloud.answer()));
       throw new Error('unexpected API request ' + url.pathname);
     });
@@ -502,6 +532,7 @@ try {
       const url = new URL(route.request().url());
       if (url.pathname === '/v2/accounts/me') return route.fulfill(json({account}));
       if (url.pathname === '/v2/accounts/settings/languages') return route.fulfill(json(CATALOGUE));
+      if (url.pathname === '/v2/accounts/privacy') return route.fulfill(json(privacyAnswer(route.request())));
       if (url.pathname === '/v2/accounts/settings') return route.fulfill(json(cloud.answer()));
       throw new Error('unexpected API request ' + url.pathname);
     });
@@ -563,6 +594,7 @@ try {
       const url = new URL(request.url());
       if (url.pathname === '/v2/accounts/me') return route.fulfill(json({account}));
       if (url.pathname === '/v2/accounts/settings/languages') return route.fulfill(json(CATALOGUE));
+      if (url.pathname === '/v2/accounts/privacy') return route.fulfill(json(privacyAnswer(route.request())));
       if (url.pathname === '/v2/accounts/settings' && request.method() === 'GET') return route.fulfill(json(cloud.answer()));
       if (url.pathname === '/v2/accounts/settings' && request.method() === 'PUT') {
         const body = request.postDataJSON();

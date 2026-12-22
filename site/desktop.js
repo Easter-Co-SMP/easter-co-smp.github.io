@@ -150,7 +150,13 @@
    // panel would open on the defaults and save `revision: null` over whatever was stored.
    settingsRead:()=>desktop.accountSettings().catch(error=>({ok:false,error:error?.message||String(error)})),
    settingsSave:(document,revision)=>desktop.saveAccountSettings(document,revision).catch(error=>({ok:false,error:error?.message||String(error),code:error?.code})),
-   settingsLanguages:()=>desktop.accountSettingsLanguages()
+   settingsLanguages:()=>desktop.accountSettingsLanguages(),
+   // Privacy: main's own {ok,value} envelope, passed straight through like the two above. An older
+   // launcher has no such command, and the panel then shows the section disabled.
+   ...(desktop.accountPrivacy?{
+    privacyRead:()=>desktop.accountPrivacy().catch(error=>({ok:false,error:error?.message||String(error)})),
+    privacyAct:body=>desktop.accountPrivacyAct(body).catch(error=>({ok:false,error:error?.message||String(error)}))
+   }:{})
   };
  })();
   const companyUI=import('./company-auth.mjs').then(({createCompanyAuth})=>{companyAuth=createCompanyAuth({desktop,signInMicrosoft,onInlineError:()=>dismissFailure()});if(current)companyAuth.render(current);return companyAuth;});

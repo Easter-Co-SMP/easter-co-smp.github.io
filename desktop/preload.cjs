@@ -35,6 +35,7 @@ contextBridge.exposeInMainWorld('easterDesktop',Object.freeze({
  // The three below are the ACCOUNT's settings document (language, theme, chat keys, editor), which
  // site/user-settings.mjs draws: same bridge shape, a different document, and a different word.
  accountSettings:invokeResult('account-settings'),saveAccountSettings:invokeResult('account-settings-save'),
+ accountPrivacy:invokeResult('account-privacy'),accountPrivacyAct:invokeResult('account-privacy-act'),
  accountSettingsLanguages:invoke('account-settings-languages'),
  saveSettings:invoke('settings'),
  // Owen's own control, in his own words: "Exit Game", the backup force-quit. It is local process

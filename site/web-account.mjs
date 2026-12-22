@@ -166,6 +166,10 @@ export function createWebAccount({storage,client=new AccountClient({client:'webs
   try{const value=await action();if(mark!==generation)throw new AccountError('invalid_session','Your Easter Company session changed. Try again.');return value;}
   catch(error){if(error.status===401||error.code==='invalid_session'){if(mark===generation)forget();}throw error;}
  }
+ async function answered(action){
+  try{return {ok:true,value:await action()};}
+  catch(error){return {ok:false,error:error?.message||String(error)};}
+ }
  async function run(action){
   if(working)return {ok:false,error:'Another account request is in progress.'};
   working=true;emit();
@@ -396,7 +400,11 @@ export function createWebAccount({storage,client=new AccountClient({client:'webs
   // The picker's catalogue needs no session (the route answers before authorization, on purpose),
   // so this one carries no token and is not an account action: it neither paints nor locks the
   // account control, and the panel treats a failure as "the picker cannot be offered".
-  settingsLanguages:()=>client.settingsLanguages()
+  settingsLanguages:()=>client.settingsLanguages(),
+  // Privacy (site/user-settings.mjs). Not through `run`: it acts beside the settings read when the
+  // panel opens, and `run` allows one account request at a time.
+  privacyRead:()=>answered(()=>read(()=>client.privacy(token()))),
+  privacyAct:body=>answered(()=>read(()=>client.privacyAct(token(),body)))
  };
  return bridge;
 }

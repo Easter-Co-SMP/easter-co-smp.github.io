@@ -2054,6 +2054,18 @@ function foldUsername(value){
  // (`scope: 'surface'`), exactly as the verified-email reads beside them are.
  handle('account-settings',()=>withActivity('account-working',accountSettings,{replace:false,scope:'surface'}));
  handle('account-settings-save',(document,revision)=>withActivity('account-working',update=>writeAccountSettings(document,revision,update),{replace:false,scope:'surface'}));
+ // Privacy (site/user-settings.mjs, api/privacy.py). Outside withActivity: the panel reads it
+ // beside the settings read, and the activity lock allows one account request at a time.
+ const privacyCall=async work=>{
+  if(!company)throw new AccountError('invalid_session',ACCOUNT_MESSAGES.invalid_session);
+  try{return await work(company.token);}
+  catch(error){await sessionLost(error);throw error;}
+ };
+ handle('account-privacy',()=>privacyCall(token=>accounts.privacy(token)));
+ handle('account-privacy-act',body=>{
+  if(!body||typeof body!=='object'||!['mode','key','expire'].includes(body.action))throw Error('Choose a privacy action.');
+  return privacyCall(token=>accounts.privacyAct(token,{action:body.action,...(body.action==='mode'?{mode:body.mode}:{})}));
+ });
  handle('account-settings-languages',()=>withActivity('account-working',()=>accounts.settingsLanguages(),{replace:false,scope:'surface'}));
  handle('login-email',email=>withActivity('account-working',update=>selectLoginEmail(email,update),{replace:false,scope:'surface'}));
  handle('open-minecraft-store',()=>shell.openExternal('https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc'));
